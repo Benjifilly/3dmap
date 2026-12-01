@@ -1,0 +1,299 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'Space Grotesk', 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --surface-canvas: #090b10;
+    --surface-glass: rgba(13, 16, 23, 0.84);
+    --surface-glass-strong: rgba(11, 14, 21, 0.92);
+    --surface-elevated: rgba(255, 255, 255, 0.045);
+    --surface-hover: rgba(255, 255, 255, 0.075);
+    --border-hairline: rgba(255, 255, 255, 0.085);
+    --border-strong: rgba(255, 255, 255, 0.14);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--surface-canvas);
+    font-family: var(--font-sans);
+    color: #f4f4f5;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Glassmorphism panels */
+.glass-panel {
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--border-hairline);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 24px 64px -16px rgba(0, 0, 0, 0.78);
+}
+
+.glass-panel-strong {
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid var(--border-hairline);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 28px 72px -16px rgba(0, 0, 0, 0.85);
+}
+
+.glass-chip {
+  background: rgba(15, 19, 28, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.65);
+}
+
+/* Custom ultra-thin scrollbars */
+.radar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+.radar-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.radar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.radar-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+.radar-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+/* Precision range slider */
+input[type='range'].radar-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  outline: none;
+}
+
+input[type='range'].radar-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f4f4f5;
+  border: 2px solid #0ea5e9;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+input[type='range'].radar-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: #ffffff;
+}
+
+input[type='range'].radar-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f4f4f5;
+  border: 2px solid #0ea5e9;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+/* MapLibre UI polish */
+.maplibregl-canvas {
+  outline: none;
+}
+
+.maplibregl-ctrl-attrib {
+  background: rgba(11, 14, 21, 0.7) !important;
+  color: rgba(161, 161, 170, 0.8) !important;
+  backdrop-filter: blur(8px);
+  font-size: 10px !important;
+  border-radius: 6px 0 0 0 !important;
+  padding: 2px 6px !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: rgba(212, 212, 216, 0.85) !important;
+}
+
+.maplibregl-popup-content {
+  background: rgba(13, 16, 23, 0.94) !important;
+  color: #f4f4f5 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 10px !important;
+  padding: 8px 11px !important;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72) !important;
+  font-family: var(--font-sans) !important;
+}
+
+.maplibregl-popup-tip {
+  border-top-color: rgba(13, 16, 23, 0.94) !important;
+  border-bottom-color: rgba(13, 16, 23, 0.94) !important;
+}
+
+/* Animated Emerald Pulse Marker for PS5 FOUND */
+@keyframes ps5-found-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.75);
+    opacity: 0.9;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+
+.ps5-found-marker {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+
+.ps5-found-marker__ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: rgba(16, 185, 129, 0.5);
+  border: 2px solid #34d399;
+  animation: ps5-found-pulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+.ps5-found-marker__ring--delay {
+  animation-delay: 0.95s;
+}
+
+.ps5-found-marker__core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #10b981;
+  border: 2.5px solid #ecfdf5;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.85), 0 2px 6px rgba(0, 0, 0, 0.7);
+  transition: transform 0.16s ease;
+}
+
+.ps5-found-marker:hover .ps5-found-marker__core {
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+/* Amber Clock Marker for Delivery / Callback */
+.ps5-callback-marker {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #f59e0b;
+  border: 2px solid #fffbeb;
+  color: #18181b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.55), 0 2px 6px rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.ps5-callback-marker:hover {
+  transform: scale(1.18);
+}
+
+/* Origin Home Beacon */
+.origin-beacon {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.origin-beacon__dot {
+  position: absolute;
+  inset: 3px;
+  border-radius: 9999px;
+  background: #38bdf8;
+  border: 2px solid #f0f9ff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+}
+
+.origin-beacon__halo {
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+/* Discreet celebratory confetti */
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--tx), var(--ty), 0) rotate(var(--rot)) scale(0.4);
+    opacity: 0;
+  }
+}
+
+.confetti-piece {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  animation: confetti-fall 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Smooth panel slide-in */
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-card-enter {
+  animation: card-enter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
