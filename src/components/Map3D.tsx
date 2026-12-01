@@ -56,7 +56,7 @@ function createBrandColorExpression(): maplibregl.ExpressionSpecification {
   for (const cfg of Object.values(BRAND_CONFIG)) {
     expr.push(cfg.key, cfg.color);
   }
-  expr.push('#38BDF8');
+  expr.push('#A1A1AA');
   return expr as unknown as maplibregl.ExpressionSpecification;
 }
 
@@ -105,10 +105,8 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
 
   const [is3D, setIs3D] = useState(true);
   const [bearing, setBearing] = useState(-15);
-  const [zoomLevel, setZoomLevel] = useState(8.85);
   const [mapReady, setMapReady] = useState(false);
 
-  // Sync lookup ref for click events
   useEffect(() => {
     const map = new Map<string, StoreWithMeta>();
     for (const s of stores) map.set(s.id, s);
@@ -121,7 +119,6 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
     [origin.lat, origin.lon, maxDistanceKm],
   );
 
-  // Latest data refs for initial style.load hydration
   const storesGeoJSONRef = useRef(storesGeoJSON);
   storesGeoJSONRef.current = storesGeoJSON;
   const radarGeoJSONRef = useRef(radarGeoJSON);
@@ -133,7 +130,6 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
     const style = map.getStyle();
     const layers = style?.layers ?? [];
 
-    // Locate first symbol layer so 3D buildings and radar rings stay beneath map labels
     const firstSymbolLayer = layers.find(
       (layer) =>
         layer.type === 'symbol' &&
@@ -149,17 +145,29 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
         ? (rawStyleFont as string[])
         : ['Noto Sans Regular'];
 
-    // 1. 3D Building Extrusion Layer (OpenMapTiles vector buildings)
+    // Subtle Apple Maps Dark contrast refinement on base dark tiles
+    try {
+      if (map.getLayer('background')) {
+        map.setPaintProperty('background', 'background-color', '#09090B');
+      }
+      if (map.getLayer('water')) {
+        map.setPaintProperty('water', 'fill-color', '#141519');
+      }
+    } catch {
+      // ignore if fallback style uses different layer ids
+    }
+
+    // 1. Architectural 3D Building Extrusions (matte zinc tones, clean directional lighting)
     if (map.getSource('openmaptiles') && !map.getLayer('ps5-buildings-3d')) {
       try {
         map.setLight({
           anchor: 'viewport',
-          color: '#e2e8f0',
-          intensity: 0.45,
-          position: [1.3, 210, 35],
+          color: '#e4e4e7',
+          intensity: 0.42,
+          position: [1.25, 210, 38],
         });
       } catch {
-        // ignore if style lacks light support
+        // ignore if unsupported
       }
 
       map.addLayer(
@@ -176,13 +184,13 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
               ['linear'],
               ['coalesce', ['get', 'render_height'], 12],
               0,
-              '#222a38',
+              '#18181c',
               18,
-              '#2e3a4f',
+              '#222228',
               45,
-              '#3e4f6d',
+              '#2e2e36',
               100,
-              '#53698d',
+              '#3d3d47',
             ],
             'fill-extrusion-height': [
               'interpolate',
@@ -209,7 +217,7 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
               12.2,
               0.0,
               13.2,
-              0.88,
+              0.9,
             ],
             'fill-extrusion-vertical-gradient': true,
           },
@@ -218,7 +226,7 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
       );
     }
 
-    // 2. Radar Circle Sources & Layers (20 km, 40 km, 80 km + active filter ring)
+    // 2. Understated Monochrome Radar Circles (20 / 40 / 80 km + active radius)
     if (!map.getSource('ps5-radar-polygons')) {
       map.addSource('ps5-radar-polygons', {
         type: 'geojson',
@@ -240,8 +248,8 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
           source: 'ps5-radar-polygons',
           filter: ['==', ['get', 'kind'], 'outer'],
           paint: {
-            'fill-color': '#0ea5e9',
-            'fill-opacity': 0.032,
+            'fill-color': '#ffffff',
+            'fill-opacity': 0.014,
           },
         },
         beforeLabelId,
@@ -256,8 +264,8 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
           source: 'ps5-radar-polygons',
           filter: ['==', ['get', 'kind'], 'active'],
           paint: {
-            'fill-color': '#38bdf8',
-            'fill-opacity': 0.055,
+            'fill-color': '#ffffff',
+            'fill-opacity': 0.025,
           },
         },
         beforeLabelId,
@@ -272,9 +280,9 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
           source: 'ps5-radar-polygons',
           filter: ['==', ['get', 'kind'], 'inner'],
           paint: {
-            'line-color': 'rgba(148, 163, 184, 0.25)',
+            'line-color': 'rgba(255, 255, 255, 0.12)',
             'line-width': 1,
-            'line-dasharray': [4, 4],
+            'line-dasharray': [3, 4],
           },
         },
         beforeLabelId,
@@ -289,8 +297,8 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
           source: 'ps5-radar-polygons',
           filter: ['==', ['get', 'kind'], 'outer'],
           paint: {
-            'line-color': 'rgba(56, 189, 248, 0.48)',
-            'line-width': 1.6,
+            'line-color': 'rgba(255, 255, 255, 0.28)',
+            'line-width': 1.2,
           },
         },
         beforeLabelId,
@@ -305,8 +313,8 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
           source: 'ps5-radar-polygons',
           filter: ['==', ['get', 'kind'], 'active'],
           paint: {
-            'line-color': 'rgba(56, 189, 248, 0.85)',
-            'line-width': 2,
+            'line-color': 'rgba(244, 244, 245, 0.65)',
+            'line-width': 1.4,
           },
         },
         beforeLabelId,
@@ -322,25 +330,25 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
         layout: {
           'text-field': ['get', 'label'],
           'text-font': styleTextFont,
-          'text-size': 10.5,
-          'text-letter-spacing': 0.08,
-          'text-offset': [0, -0.7],
+          'text-size': 10,
+          'text-letter-spacing': 0.05,
+          'text-offset': [0, -0.65],
           'text-allow-overlap': true,
         },
         paint: {
           'text-color': [
             'case',
             ['==', ['get', 'kind'], 'outer'],
-            'rgba(125, 211, 252, 0.78)',
-            'rgba(161, 161, 170, 0.65)',
+            '#a1a1aa',
+            '#71717a',
           ],
-          'text-halo-color': 'rgba(9, 11, 16, 0.9)',
-          'text-halo-width': 1.4,
+          'text-halo-color': '#09090b',
+          'text-halo-width': 1.5,
         },
       });
     }
 
-    // 3. Stores GeoJSON Source & Smart Status-Aware Layers
+    // 3. Minimalist Crisp Store Markers (no halos, clean dark border)
     if (!map.getSource('ps5-stores')) {
       map.addSource('ps5-stores', {
         type: 'geojson',
@@ -350,7 +358,7 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
 
     const brandColorExpr = createBrandColorExpression();
 
-    // 3a. Called — No Stock (Matte gray, reduced opacity, beneath active stores)
+    // 3a. Called — No Stock (Matte muted zinc)
     if (!map.getLayer('ps5-stores-called')) {
       map.addLayer({
         id: 'ps5-stores-called',
@@ -358,33 +366,17 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
         source: 'ps5-stores',
         filter: ['==', ['get', 'status'], 'called_no_stock'],
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 4.2, 12, 6.2, 16, 8.2],
-          'circle-color': '#52525b',
-          'circle-opacity': 0.42,
-          'circle-stroke-width': 1.2,
-          'circle-stroke-color': '#18181b',
-          'circle-stroke-opacity': 0.55,
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 3.8, 12, 5.4, 16, 7.2],
+          'circle-color': '#3f3f46',
+          'circle-opacity': 0.45,
+          'circle-stroke-width': 1,
+          'circle-stroke-color': '#09090b',
+          'circle-stroke-opacity': 0.6,
         },
       });
     }
 
-    // 3b. Active (todo) soft luminous halo
-    if (!map.getLayer('ps5-stores-todo-halo')) {
-      map.addLayer({
-        id: 'ps5-stores-todo-halo',
-        type: 'circle',
-        source: 'ps5-stores',
-        filter: ['==', ['get', 'status'], 'todo'],
-        paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 9.5, 12, 14, 16, 18],
-          'circle-color': brandColorExpr,
-          'circle-opacity': 0.2,
-          'circle-blur': 0.72,
-        },
-      });
-    }
-
-    // 3c. Active (todo) core marker colored by brand
+    // 3b. Active (todo) crisp solid circles with thin dark border (zero blur halo)
     if (!map.getLayer('ps5-stores-todo')) {
       map.addLayer({
         id: 'ps5-stores-todo',
@@ -392,16 +384,16 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
         source: 'ps5-stores',
         filter: ['==', ['get', 'status'], 'todo'],
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 5.2, 12, 7.6, 16, 10],
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 4.6, 12, 6.6, 16, 8.6],
           'circle-color': brandColorExpr,
-          'circle-opacity': 0.96,
-          'circle-stroke-width': ['case', ['get', 'isCulturalSpace'], 2.2, 1.6],
-          'circle-stroke-color': ['case', ['get', 'isCulturalSpace'], '#fbbf24', '#090b10'],
+          'circle-opacity': 0.95,
+          'circle-stroke-width': 1.5,
+          'circle-stroke-color': '#09090b',
         },
       });
     }
 
-    // 3d. Base WebGL hit circles for callback & found (paired with interactive DOM badges on top)
+    // 3c. Base WebGL hit circles for callback & found
     if (!map.getLayer('ps5-stores-special')) {
       map.addLayer({
         id: 'ps5-stores-special',
@@ -409,7 +401,7 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
         source: 'ps5-stores',
         filter: ['in', ['get', 'status'], ['literal', ['callback_delivery', 'found']]],
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 6.5, 12, 9, 16, 11],
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 5.5, 12, 7.5, 16, 9.5],
           'circle-color': [
             'match',
             ['get', 'status'],
@@ -417,16 +409,16 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
             '#10b981',
             'callback_delivery',
             '#f59e0b',
-            '#38bdf8',
+            '#f4f4f5',
           ],
-          'circle-opacity': 0.85,
-          'circle-stroke-width': 2,
-          'circle-stroke-color': '#ffffff',
+          'circle-opacity': 0.9,
+          'circle-stroke-width': 1.5,
+          'circle-stroke-color': '#09090b',
         },
       });
     }
 
-    // 3e. Selected Store Highlight Halo
+    // 3d. Clean White Focus Ring on Selected Store
     if (!map.getLayer('ps5-stores-selected')) {
       map.addLayer({
         id: 'ps5-stores-selected',
@@ -434,15 +426,15 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
         source: 'ps5-stores',
         filter: ['==', ['get', 'id'], selectedIdRef.current ?? ''],
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 12, 12, 16, 16, 20],
-          'circle-color': 'rgba(255, 255, 255, 0.08)',
-          'circle-stroke-width': 2.5,
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 9.5, 12, 12.5, 16, 15.5],
+          'circle-color': 'rgba(255, 255, 255, 0.04)',
+          'circle-stroke-width': 2,
           'circle-stroke-color': '#f4f4f5',
         },
       });
     }
 
-    // 3f. Store Name Labels when zoomed into neighborhood level
+    // 3e. Store Name Labels when zoomed in
     if (!map.getLayer('ps5-stores-labels')) {
       map.addLayer({
         id: 'ps5-stores-labels',
@@ -453,7 +445,7 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
           'text-field': ['get', 'name'],
           'text-font': styleTextFont,
           'text-size': 11,
-          'text-offset': [0, 1.35],
+          'text-offset': [0, 1.25],
           'text-anchor': 'top',
           'text-max-width': 16,
         },
@@ -461,10 +453,10 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
           'text-color': [
             'case',
             ['==', ['get', 'status'], 'called_no_stock'],
-            'rgba(161, 161, 170, 0.55)',
+            '#71717a',
             '#f4f4f5',
           ],
-          'text-halo-color': 'rgba(9, 11, 16, 0.92)',
+          'text-halo-color': '#09090b',
           'text-halo-width': 1.5,
         },
       });
@@ -474,7 +466,6 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
     setMapReady(true);
   }, []);
 
-  // Initialize MapLibre instance
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
@@ -494,7 +485,7 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
     map.addControl(
       new maplibregl.AttributionControl({
         compact: true,
-        customAttribution: 'Données magasins © OpenStreetMap',
+        customAttribution: '© OpenStreetMap',
       }),
       'bottom-right',
     );
@@ -502,8 +493,8 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
     const popup = new maplibregl.Popup({
       closeButton: false,
       closeOnClick: false,
-      offset: 14,
-      maxWidth: '260px',
+      offset: 12,
+      maxWidth: '240px',
     });
     popupRef.current = popup;
 
@@ -512,7 +503,6 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
     });
 
     map.on('error', (ev) => {
-      // Fallback to Carto Dark Matter only if the OpenFreeMap style itself fails to load
       const msg = String(ev?.error?.message ?? '');
       if (
         !styleReadyRef.current &&
@@ -533,10 +523,6 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
       setBearing(map.getBearing());
     });
 
-    map.on('zoom', () => {
-      setZoomLevel(map.getZoom());
-    });
-
     const interactiveLayers = ['ps5-stores-todo', 'ps5-stores-called', 'ps5-stores-special'];
 
     const handleLayerMouseMove = (e: maplibregl.MapLayerMouseEvent) => {
@@ -547,28 +533,28 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
       const props = feat.properties as Record<string, unknown>;
       const coords = feat.geometry.coordinates as [number, number];
       const status = String(props.status || 'todo');
-      const statusLabel =
+      const statusHtml =
         status === 'found'
-          ? '<span style="color:#34d399;font-weight:600">PS5 TROUVÉE !</span>'
+          ? '<span style="color:#10b981;font-weight:500">PS5 trouvée</span>'
           : status === 'callback_delivery'
-            ? '<span style="color:#fbbf24;font-weight:600">Livraison / À rappeler</span>'
+            ? '<span style="color:#f59e0b;font-weight:500">Livraison / À rappeler</span>'
             : status === 'called_no_stock'
-              ? '<span style="color:#a1a1aa">Déjà appelé — Pas de stock</span>'
-              : '<span style="color:#38bdf8">À appeler</span>';
+              ? '<span style="color:#71717a">Appelé — Pas de stock</span>'
+              : '<span style="color:#a1a1aa">À appeler</span>';
 
       const phoneHtml =
         props.phoneStatus === 'free' && props.phone
-          ? `<div style="font-family:var(--font-mono);font-size:11px;color:#34d399;margin-top:3px">${escapeHtml(String(props.phone))}</div>`
-          : `<div style="font-size:10.5px;color:#fbbf24;margin-top:3px">Numéro gratuit à vérifier</div>`;
+          ? `<div style="font-variant-numeric:tabular-nums;font-size:11px;color:#f4f4f5;margin-top:3px">${escapeHtml(String(props.phone))}</div>`
+          : `<div style="font-size:10.5px;color:#71717a;margin-top:3px">N° gratuit à vérifier</div>`;
 
       popup
         .setLngLat(coords)
         .setHTML(
           `<div style="line-height:1.35">
-            <div style="font-weight:600;font-size:12.5px;color:#fafafa">${escapeHtml(String(props.name || ''))}</div>
-            <div style="font-size:11px;color:#a1a1aa;margin-top:1px">${escapeHtml(String(props.brandLabel || ''))} · ${formatDistanceKm(Number(props.distanceKm || 0))}</div>
+            <div style="font-weight:600;font-size:12px;color:#f4f4f5">${escapeHtml(String(props.name || ''))}</div>
+            <div style="font-size:11px;color:#a1a1aa;margin-top:1px;font-variant-numeric:tabular-nums">${escapeHtml(String(props.brandLabel || ''))} · ${formatDistanceKm(Number(props.distanceKm || 0))}</div>
             ${phoneHtml}
-            <div style="font-size:10.5px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.08);padding-top:3px">${statusLabel}</div>
+            <div style="font-size:10.5px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.08);padding-top:3px">${statusHtml}</div>
           </div>`,
         )
         .addTo(map);
@@ -612,7 +598,6 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setupCustomLayers]);
 
-  // Update Stores GeoJSON reactively
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !styleReadyRef.current) return;
@@ -620,7 +605,6 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
     src?.setData(storesGeoJSON);
   }, [storesGeoJSON, mapReady]);
 
-  // Update Radar Circles GeoJSON reactively
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !styleReadyRef.current) return;
@@ -630,14 +614,12 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
     lblSrc?.setData(radarGeoJSON.labels);
   }, [radarGeoJSON, mapReady]);
 
-  // Update selected store halo filter reactively
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !styleReadyRef.current || !map.getLayer('ps5-stores-selected')) return;
     map.setFilter('ps5-stores-selected', ['==', ['get', 'id'], selectedStoreId ?? '']);
   }, [selectedStoreId, mapReady]);
 
-  // Update Origin Beacon DOM Marker
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -654,7 +636,6 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
     }
   }, [origin.lat, origin.lon, mapReady]);
 
-  // Sync Animated Pulse Markers (PS5 FOUND) & Clock Markers (Livraison / Rappel)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -672,7 +653,7 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
         const el = document.createElement('div');
         el.title =
           st === 'found'
-            ? `PS5 TROUVÉE — ${store.name}`
+            ? `PS5 trouvée — ${store.name}`
             : `Livraison / Rappel — ${store.name}`;
         el.style.zIndex = st === 'found' ? '30' : '20';
 
@@ -680,12 +661,11 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
           el.className = 'ps5-found-marker';
           el.innerHTML = `
             <span class="ps5-found-marker__ring"></span>
-            <span class="ps5-found-marker__ring ps5-found-marker__ring--delay"></span>
             <span class="ps5-found-marker__core"></span>
           `;
         } else {
           el.className = 'ps5-callback-marker';
-          el.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+          el.innerHTML = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
         }
 
         el.addEventListener('click', (ev) => {
@@ -702,7 +682,6 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
       }
     }
 
-    // Clean up removed or status-changed special markers
     for (const [key, marker] of specialMarkersRef.current.entries()) {
       if (!activeSpecialIds.has(key)) {
         marker.remove();
@@ -711,7 +690,6 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
     }
   }, [stores, mapReady]);
 
-  // Imperative camera API
   const flyToStore = useCallback((store: StoreWithMeta) => {
     const map = mapRef.current;
     if (!map) return;
@@ -721,7 +699,7 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
       zoom: Math.max(map.getZoom(), 15.2),
       pitch: currentPitch > 10 ? 58 : 0,
       bearing: currentPitch > 10 ? -18 : 0,
-      duration: 1100,
+      duration: 950,
       essential: true,
     });
   }, []);
@@ -736,7 +714,7 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
         zoom: getZoomForRadius(maxDistanceKm),
         pitch: is3D ? 50 : 0,
         bearing: is3D ? -15 : 0,
-        duration: 900,
+        duration: 800,
         essential: true,
       });
     },
@@ -749,59 +727,59 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
     const map = mapRef.current;
     if (!map) return;
     if (is3D) {
-      map.easeTo({ pitch: 0, bearing: 0, duration: 550 });
+      map.easeTo({ pitch: 0, bearing: 0, duration: 450 });
       setIs3D(false);
     } else {
-      map.easeTo({ pitch: 52, bearing: -15, duration: 550 });
+      map.easeTo({ pitch: 52, bearing: -15, duration: 450 });
       setIs3D(true);
     }
   };
 
   const resetNorth = () => {
-    mapRef.current?.easeTo({ bearing: 0, duration: 450 });
+    mapRef.current?.easeTo({ bearing: 0, duration: 380 });
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#090b10]">
+    <div className="relative h-full w-full overflow-hidden bg-[#09090B]">
       <div ref={containerRef} id="ps5-map-canvas" className="h-full w-full" />
 
-      {/* Top-right floating 3D telemetry & quick controls */}
-      <div className="pointer-events-auto absolute top-4 right-4 z-20 flex flex-col items-end gap-2">
-        <div className="glass-chip flex items-center gap-1 rounded-xl p-1">
+      {/* Top-right native matte map toolbar */}
+      <div className="pointer-events-auto absolute top-3 right-3 z-20">
+        <div className="surface-floating flex items-center rounded-lg p-0.5">
           <button
             type="button"
             id="map-toggle-3d-btn"
             onClick={toggle2D3D}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
               is3D
-                ? 'bg-sky-500/20 text-sky-300'
-                : 'text-zinc-300 hover:bg-white/[0.08] hover:text-white'
+                ? 'bg-[#202026] text-[#F4F4F5]'
+                : 'text-[#A1A1AA] hover:bg-[#1A1A1F] hover:text-[#F4F4F5]'
             }`}
-            title="Basculer entre la vue 3D inclinée et la vue 2D à plat"
+            title="Basculer entre 3D et 2D"
           >
             <Layers className="h-3.5 w-3.5" />
             <span>{is3D ? '3D' : '2D'}</span>
           </button>
 
-          <div className="h-4 w-px bg-white/10" />
+          <div className="mx-0.5 h-4 w-px bg-white/[0.08]" />
 
           <button
             type="button"
             id="map-recenter-btn"
             onClick={() => recenter()}
-            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white"
-            title="Recentrer sur le radar 80 km"
+            className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:bg-[#1A1A1F] hover:text-[#F4F4F5]"
+            title="Recentrer sur le radar"
           >
             <Crosshair className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Recentrer</span>
           </button>
 
-          <div className="h-4 w-px bg-white/10" />
+          <div className="mx-0.5 h-4 w-px bg-white/[0.08]" />
 
           <button
             type="button"
             onClick={resetNorth}
-            className="rounded-lg p-1.5 text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white"
+            className="rounded-md p-1.5 text-[#A1A1AA] transition-colors hover:bg-[#1A1A1F] hover:text-[#F4F4F5]"
             title="Réinitialiser l'orientation Nord"
           >
             <Compass
@@ -812,8 +790,8 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
 
           <button
             type="button"
-            onClick={() => mapRef.current?.zoomIn({ duration: 250 })}
-            className="rounded-lg p-1.5 text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white"
+            onClick={() => mapRef.current?.zoomIn({ duration: 220 })}
+            className="rounded-md p-1.5 text-[#A1A1AA] transition-colors hover:bg-[#1A1A1F] hover:text-[#F4F4F5]"
             title="Zoomer"
             aria-label="Zoomer"
           >
@@ -822,58 +800,47 @@ export const Map3D = forwardRef<Map3DHandle, Map3DProps>(function Map3D(
 
           <button
             type="button"
-            onClick={() => mapRef.current?.zoomOut({ duration: 250 })}
-            className="rounded-lg p-1.5 text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white"
+            onClick={() => mapRef.current?.zoomOut({ duration: 220 })}
+            className="rounded-md p-1.5 text-[#A1A1AA] transition-colors hover:bg-[#1A1A1F] hover:text-[#F4F4F5]"
             title="Dézoomer"
             aria-label="Dézoomer"
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
         </div>
-
-        {/* Subtle zoom / 3D building hint */}
-        <div className="glass-chip hidden items-center gap-2 rounded-lg px-2.5 py-1 text-[10.5px] text-zinc-400 md:flex">
-          <span className="font-mono-num text-zinc-300">Z{zoomLevel.toFixed(1)}</span>
-          <span className="text-zinc-600">•</span>
-          <span>
-            {zoomLevel >= 12.5
-              ? 'Bâtiments 3D actifs'
-              : 'Zoomez ou sélectionnez un magasin pour la 3D'}
-          </span>
-        </div>
       </div>
 
-      {/* Bottom-right compact legend */}
-      <div className="pointer-events-auto absolute right-4 bottom-8 z-10 hidden sm:block">
-        <div className="glass-chip flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-3 py-1.5 text-[11px] text-zinc-300">
+      {/* Bottom-right understated monochrome legend */}
+      <div className="pointer-events-auto absolute right-3 bottom-7 z-10 hidden sm:block">
+        <div className="surface-floating flex items-center gap-3 rounded-lg px-2.5 py-1.5 text-[11px] text-[#A1A1AA]">
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#2563EB]" />
-            E.Leclerc
+            <span className="h-2 w-2 rounded-full bg-[#3B82F6]" />
+            Leclerc
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#EF4444]" />
+            <span className="h-2 w-2 rounded-full bg-[#EF4444]" />
             Auchan
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#38BDF8]" />
+            <span className="h-2 w-2 rounded-full bg-[#60A5FA]" />
             Carrefour
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#F97316]" />
-            High-Tech
+            <span className="h-2 w-2 rounded-full bg-[#FB923C]" />
+            Autres
           </span>
-          <span className="h-3 w-px bg-white/10" />
-          <span className="flex items-center gap-1.5 text-zinc-400">
-            <span className="h-2.5 w-2.5 rounded-full bg-zinc-600 opacity-60" />
+          <span className="h-3 w-px bg-white/[0.08]" />
+          <span className="flex items-center gap-1.5 text-[#71717A]">
+            <span className="h-2 w-2 rounded-full bg-[#3F3F46]" />
             Appelé
           </span>
-          <span className="flex items-center gap-1.5 text-amber-300">
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
             Rappel
           </span>
-          <span className="flex items-center gap-1.5 text-emerald-300">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]" />
-            PS5 !
+          <span className="flex items-center gap-1.5 text-[#F4F4F5]">
+            <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+            PS5
           </span>
         </div>
       </div>

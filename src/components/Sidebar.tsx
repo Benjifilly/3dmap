@@ -1,19 +1,14 @@
 import {
-  AlertCircle,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Download,
   Eye,
   EyeOff,
+  Globe,
   Phone,
   PhoneCall,
-  Radar,
   RotateCcw,
   Search,
-  SlidersHorizontal,
-  Sparkles,
   Upload,
   X,
 } from 'lucide-react';
@@ -146,32 +141,30 @@ export function Sidebar({
 
   if (isCollapsed) {
     return (
-      <div className="pointer-events-auto absolute top-4 left-4 z-20 flex items-center gap-2">
+      <div className="pointer-events-auto absolute top-3 left-3 z-20 flex items-center gap-2">
         <button
           type="button"
           id="sidebar-expand-btn"
           onClick={onToggleCollapse}
-          className="glass-panel flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-zinc-100 transition-colors hover:bg-zinc-900/95"
-          title="Ouvrir le panneau PS5 Radar"
+          className="surface-floating flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#F4F4F5] transition-colors hover:bg-[#1A1A1F]"
+          title="Ouvrir le panneau"
         >
-          <Radar className="h-4 w-4 text-sky-400" />
-          <span className="font-display tracking-tight">PS5 Radar</span>
-          <span className="font-mono-num rounded bg-white/[0.08] px-1.5 py-0.5 text-[11px] text-zinc-300">
-            {stats.displayedCount}
-          </span>
+          <span>PS5 Radar</span>
+          <span className="tabular-nums-strict text-[#A1A1AA]">{stats.displayedCount}</span>
           {stats.foundCount > 0 && (
-            <span className="font-mono-num rounded bg-emerald-500/20 px-1.5 py-0.5 text-[11px] text-emerald-300">
-              {stats.foundCount} PS5
+            <span className="tabular-nums-strict inline-flex items-center gap-1 text-[#10B981]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+              {stats.foundCount}
             </span>
           )}
-          <ChevronRight className="h-4 w-4 text-zinc-400" />
+          <ChevronRight className="h-3.5 w-3.5 text-[#71717A]" />
         </button>
 
         <button
           type="button"
           onClick={onNextCall}
           disabled={!nextCallCandidate}
-          className="flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2.5 text-xs font-semibold text-zinc-950 shadow-lg transition-colors hover:bg-sky-400 disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-lg bg-[#F4F4F5] px-3 py-2 text-xs font-medium text-[#09090B] transition-colors hover:bg-white disabled:bg-[#202026] disabled:text-[#52525B]"
         >
           <PhoneCall className="h-3.5 w-3.5" />
           Appel suivant
@@ -183,143 +176,123 @@ export function Sidebar({
   return (
     <aside
       id="radar-sidebar"
-      aria-label="Panneau de contrôle et liste des magasins"
-      className="glass-panel pointer-events-auto relative flex h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-[392px] flex-col overflow-hidden rounded-2xl text-zinc-100"
+      aria-label="Liste des magasins et filtres"
+      className="surface-panel pointer-events-auto relative flex h-[calc(100vh-1.5rem)] w-[calc(100vw-1.5rem)] max-w-[348px] flex-col overflow-hidden rounded-xl text-[#F4F4F5]"
     >
-      {/* Header + Progress Counter */}
-      <div className="border-b border-white/[0.07] px-4 pt-3.5 pb-3">
+      {/* Header + Compact Progress + White Primary CTA */}
+      <div className="border-b border-white/[0.08] px-3.5 pt-3 pb-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
-              <Radar className="h-4 w-4" />
-            </div>
-            <div>
-              <h1 className="font-display text-sm font-bold tracking-tight text-white">
-                PS5 Radar IDF 80km
-              </h1>
-              <p className="text-[11px] text-zinc-400">
-                Carte 3D &amp; suivi d&apos;appels non surtaxés
-              </p>
-            </div>
-          </div>
+          <h1 className="text-[13.5px] font-semibold tracking-[-0.015em] text-[#F4F4F5]">
+            PS5 Radar IDF{' '}
+            <span className="tabular-nums-strict font-normal text-[#71717A]">80 km</span>
+          </h1>
 
-          <button
-            type="button"
-            id="sidebar-collapse-btn"
-            onClick={onToggleCollapse}
-            className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-white"
-            title="Replier le panneau"
-            aria-label="Replier le panneau"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-        </div>
-
-        {/* Metrics row */}
-        <div className="mt-3 grid grid-cols-3 gap-1.5">
-          <div className="rounded-lg border border-white/[0.06] bg-white/[0.025] px-2.5 py-1.5">
-            <div className="text-[10px] font-medium text-zinc-500">Affichés</div>
-            <div className="font-mono-num text-sm font-semibold text-zinc-100">
-              {stats.displayedCount}
-              <span className="text-[10.5px] font-normal text-zinc-500">
-                /{stats.totalInRadius}
-              </span>
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-white/[0.06] bg-white/[0.025] px-2.5 py-1.5">
-            <div className="text-[10px] font-medium text-zinc-500">Appelés</div>
-            <div className="font-mono-num text-sm font-semibold text-zinc-200">
-              {stats.calledCount}
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-white/[0.06] bg-white/[0.025] px-2.5 py-1.5">
-            <div className="text-[10px] font-medium text-zinc-500">Restants</div>
-            <div className="font-mono-num text-sm font-semibold text-sky-300">
-              {stats.remainingCount}
-            </div>
-          </div>
-        </div>
-
-        {/* Progress bar + PS5 trouvées badge */}
-        <div className="mt-2.5 flex items-center justify-between gap-2.5">
-          <div className="flex flex-1 items-center gap-2">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.08]">
-              <div
-                className="h-full rounded-full bg-sky-400 transition-all duration-300"
-                style={{ width: `${progressPct}%` }}
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              id="badge-ps5-found"
+              onClick={onToggleFoundOnly}
+              className={`tabular-nums-strict inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                stats.foundCount > 0 || foundOnly
+                  ? 'border-emerald-500/40 bg-emerald-500/[0.12] text-emerald-300'
+                  : 'border-white/[0.08] bg-[#16161A] text-[#A1A1AA] hover:bg-[#1A1A1F] hover:text-[#F4F4F5]'
+              }`}
+              title="Afficher uniquement les magasins où une PS5 a été trouvée"
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  stats.foundCount > 0 ? 'bg-[#10B981]' : 'bg-[#52525B]'
+                }`}
               />
-            </div>
-            <span className="font-mono-num text-[10.5px] text-zinc-400">{progressPct}%</span>
-          </div>
+              <span>PS5 trouvées : {stats.foundCount}</span>
+            </button>
 
-          <button
-            type="button"
-            id="badge-ps5-found"
-            onClick={onToggleFoundOnly}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-all ${
-              stats.foundCount > 0 || foundOnly
-                ? 'border-emerald-500/40 bg-emerald-500/18 text-emerald-300 hover:bg-emerald-500/25'
-                : 'border-white/[0.08] bg-white/[0.03] text-zinc-400 hover:bg-white/[0.07]'
-            }`}
-            title="Filtrer uniquement les magasins où une PS5 a été trouvée"
-          >
-            <Sparkles className="h-3 w-3" />
-            <span>PS5 trouvées :</span>
-            <span className="font-mono-num">{stats.foundCount}</span>
-          </button>
+            <button
+              type="button"
+              id="sidebar-collapse-btn"
+              onClick={onToggleCollapse}
+              className="rounded-md p-1 text-[#71717A] transition-colors hover:bg-[#1A1A1F] hover:text-[#F4F4F5]"
+              title="Replier le panneau"
+              aria-label="Replier le panneau"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Fast Hunt CTA — Appel suivant */}
+        {/* Clean single-line metrics (no nested boxes) */}
+        <div className="tabular-nums-strict mt-2 flex items-center justify-between text-[11.5px] text-[#A1A1AA]">
+          <div className="flex items-center gap-2">
+            <span>
+              <strong className="font-medium text-[#F4F4F5]">{stats.displayedCount}</strong>{' '}
+              affichés
+            </span>
+            <span className="text-[#52525B]">·</span>
+            <span>
+              <strong className="font-medium text-[#F4F4F5]">{stats.calledCount}</strong> appelés
+            </span>
+            <span className="text-[#52525B]">·</span>
+            <span>
+              <strong className="font-medium text-[#F4F4F5]">{stats.remainingCount}</strong>{' '}
+              restants
+            </span>
+          </div>
+          <span className="text-[11px] text-[#52525B]">{progressPct}%</span>
+        </div>
+
+        {/* Hairline progress bar */}
+        <div className="mt-2 h-[2px] w-full overflow-hidden rounded-full bg-white/[0.08]">
+          <div
+            className="h-full bg-[#F4F4F5] transition-all duration-150"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+
+        {/* Primary Action CTA: Sober White Button, Black Text */}
         <button
           type="button"
           id="btn-next-call"
           onClick={onNextCall}
           disabled={!nextCallCandidate}
-          className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl bg-sky-500 px-3.5 py-2.5 text-left text-zinc-950 shadow-md transition-all hover:bg-sky-400 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500"
+          className="mt-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F4F4F5] px-3 py-2 text-left text-[#09090B] transition-colors hover:bg-white active:bg-[#E4E4E7] disabled:cursor-not-allowed disabled:bg-[#202026] disabled:text-[#52525B]"
         >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <PhoneCall className="h-4 w-4 shrink-0" />
-            <div className="min-w-0">
-              <div className="text-xs font-bold leading-tight">
-                Appel suivant · Mode Chasse Rapide
-              </div>
-              <div className="truncate text-[10.5px] font-medium opacity-80">
-                {nextCallCandidate
-                  ? `${nextCallCandidate.name} (${formatDistanceKm(nextCallCandidate.distanceKm)})`
-                  : 'Aucun magasin non appelé avec n° gratuit dans ce filtre'}
-              </div>
-            </div>
+          <div className="flex min-w-0 items-center gap-2">
+            <PhoneCall className="h-3.5 w-3.5 shrink-0" />
+            <span className="shrink-0 text-xs font-semibold">Appel suivant</span>
+            {nextCallCandidate && (
+              <span className="tabular-nums-strict truncate text-[11px] font-normal text-[#52525B]">
+                · {nextCallCandidate.name} ({formatDistanceKm(nextCallCandidate.distanceKm)})
+              </span>
+            )}
           </div>
-          <ChevronRight className="h-4 w-4 shrink-0" />
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
         </button>
       </div>
 
-      {/* Controls: Origin + Filters + Search */}
-      <div className="space-y-2.5 border-b border-white/[0.07] px-4 py-3">
+      {/* Filters & Controls */}
+      <div className="space-y-2 border-b border-white/[0.08] px-3.5 py-2.5">
         <OriginPicker
           origin={origin}
           onSelectOrigin={onSelectOrigin}
           onResetOrigin={onResetOrigin}
         />
 
-        {/* Search input */}
+        {/* Search bar */}
         <div className="relative flex items-center">
-          <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-zinc-500" />
+          <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#52525B]" />
           <input
             id="store-search-input"
             type="text"
             value={searchQuery}
             onChange={(e) => onChangeSearchQuery(e.target.value)}
-            placeholder="Nom, ville, CP ou dép. (77, 93, 94, 78, 60...)"
-            className="w-full rounded-lg border border-white/[0.08] bg-zinc-950/65 py-1.5 pr-8 pl-8 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-sky-500/50 focus:outline-none"
+            placeholder="Nom, ville, CP ou dép. (77, 93, 94...)"
+            className="w-full rounded-md border border-white/[0.08] bg-[#09090B] py-1.5 pr-7 pl-8 text-xs text-[#F4F4F5] placeholder:text-[#52525B] focus:border-white/20 focus:outline-none"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onChangeSearchQuery('')}
-              className="absolute right-2 rounded p-0.5 text-zinc-500 hover:text-zinc-200"
+              className="absolute right-2 rounded p-0.5 text-[#71717A] hover:text-[#F4F4F5]"
               aria-label="Effacer la recherche"
             >
               <X className="h-3.5 w-3.5" />
@@ -327,15 +300,15 @@ export function Sidebar({
           )}
         </div>
 
-        {/* Brand Pills */}
+        {/* Monochrome Brand Pills with 8px dot */}
         <div className="flex flex-wrap gap-1">
           {(
             [
               { id: 'all', label: 'Tous', count: brandCounts.all },
-              { id: 'leclerc', label: 'E.Leclerc', count: brandCounts.leclerc, dot: '#2563EB' },
+              { id: 'leclerc', label: 'Leclerc', count: brandCounts.leclerc, dot: '#3B82F6' },
               { id: 'auchan', label: 'Auchan', count: brandCounts.auchan, dot: '#EF4444' },
-              { id: 'carrefour', label: 'Carrefour', count: brandCounts.carrefour, dot: '#38BDF8' },
-              { id: 'autres', label: 'Autres', count: brandCounts.autres, dot: '#F97316' },
+              { id: 'carrefour', label: 'Carrefour', count: brandCounts.carrefour, dot: '#60A5FA' },
+              { id: 'autres', label: 'Autres', count: brandCounts.autres, dot: '#FB923C' },
             ] as const
           ).map((item) => {
             const active = brandGroup === item.id;
@@ -348,10 +321,10 @@ export function Sidebar({
                   onChangeBrandGroup(item.id);
                   if (item.id !== 'autres') onChangeSecondaryBrand('all');
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-medium transition-all ${
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
                   active
-                    ? 'border-white/25 bg-white/[0.14] text-white'
-                    : 'border-white/[0.06] bg-white/[0.025] text-zinc-400 hover:bg-white/[0.07] hover:text-zinc-200'
+                    ? 'border-white/20 bg-[#202026] text-[#F4F4F5]'
+                    : 'border-white/[0.06] bg-transparent text-[#A1A1AA] hover:bg-[#1A1A1F] hover:text-[#F4F4F5]'
                 }`}
               >
                 {'dot' in item && (
@@ -361,25 +334,27 @@ export function Sidebar({
                   />
                 )}
                 <span>{item.label}</span>
-                <span className="font-mono-num text-[10px] opacity-70">{item.count}</span>
+                <span className="tabular-nums-strict text-[10.5px] text-[#71717A]">
+                  {item.count}
+                </span>
               </button>
             );
           })}
         </div>
 
-        {/* Optional sub-brand breakdown when "Autres" is active */}
+        {/* Optional specialized sub-brands when "Autres" is active */}
         {brandGroup === 'autres' && (
-          <div className="flex flex-wrap gap-1 pt-0.5">
+          <div className="flex flex-wrap gap-1">
             <button
               type="button"
               onClick={() => onChangeSecondaryBrand('all')}
-              className={`rounded-md px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
+              className={`rounded px-1.5 py-0.5 text-[10.5px] font-medium transition-colors ${
                 secondaryBrand === 'all'
-                  ? 'bg-white/15 text-white'
-                  : 'bg-white/[0.03] text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-[#202026] text-[#F4F4F5]'
+                  : 'text-[#71717A] hover:text-[#F4F4F5]'
               }`}
             >
-              Toutes spé.
+              Toutes
             </button>
             {SECONDARY_BRANDS.map((bk) => {
               const cfg = BRAND_CONFIG[bk];
@@ -389,10 +364,10 @@ export function Sidebar({
                   key={bk}
                   type="button"
                   onClick={() => onChangeSecondaryBrand(bk)}
-                  className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10.5px] font-medium transition-colors ${
                     active
-                      ? 'bg-white/15 text-white'
-                      : 'bg-white/[0.03] text-zinc-400 hover:text-zinc-200'
+                      ? 'bg-[#202026] text-[#F4F4F5]'
+                      : 'text-[#71717A] hover:text-[#F4F4F5]'
                   }`}
                 >
                   <span
@@ -406,22 +381,22 @@ export function Sidebar({
           </div>
         )}
 
-        {/* Status / Quality quick toggle pills */}
-        <div className="flex flex-wrap gap-1.5">
+        {/* Quick Status Toggles */}
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             id="toggle-hide-called"
             onClick={onToggleHideCalled}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-medium transition-all ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
               hideCalled
-                ? 'border-sky-400/50 bg-sky-500/18 text-sky-200'
-                : 'border-white/[0.07] bg-white/[0.025] text-zinc-300 hover:bg-white/[0.07]'
+                ? 'border-white/20 bg-[#202026] text-[#F4F4F5]'
+                : 'border-white/[0.06] bg-transparent text-[#A1A1AA] hover:bg-[#1A1A1F] hover:text-[#F4F4F5]'
             }`}
           >
             {hideCalled ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-            <span>Masquer les grisés</span>
+            <span>Masquer grisés</span>
             {stats.calledNoStockCount > 0 && (
-              <span className="font-mono-num text-[10px] opacity-75">
+              <span className="tabular-nums-strict text-[10.5px] text-[#71717A]">
                 ({stats.calledNoStockCount})
               </span>
             )}
@@ -431,21 +406,20 @@ export function Sidebar({
             type="button"
             id="toggle-free-phone"
             onClick={onToggleFreePhoneOnly}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-medium transition-all ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
               freePhoneOnly
-                ? 'border-emerald-400/50 bg-emerald-500/16 text-emerald-200'
-                : 'border-white/[0.07] bg-white/[0.025] text-zinc-300 hover:bg-white/[0.07]'
+                ? 'border-white/20 bg-[#202026] text-[#F4F4F5]'
+                : 'border-white/[0.06] bg-transparent text-[#A1A1AA] hover:bg-[#1A1A1F] hover:text-[#F4F4F5]'
             }`}
           >
             <Phone className="h-3 w-3" />
-            <span>Uniquement n° gratuits</span>
+            <span>N° gratuits</span>
           </button>
         </div>
 
-        {/* Distance slider + Sort selector */}
-        <div className="flex items-center justify-between gap-3 pt-0.5">
+        {/* Distance Slider + Sort Segmented Switch */}
+        <div className="flex items-center justify-between gap-2.5 pt-0.5">
           <div className="flex flex-1 items-center gap-2">
-            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
             <input
               id="distance-range-slider"
               type="range"
@@ -457,20 +431,20 @@ export function Sidebar({
               aria-label="Rayon maximum en kilomètres"
               className="radar-slider flex-1"
             />
-            <span className="font-mono-num w-12 text-right text-[11px] font-semibold text-sky-300">
+            <span className="tabular-nums-strict w-11 text-right text-[11px] font-medium text-[#A1A1AA]">
               {maxDistanceKm} km
             </span>
           </div>
 
-          <div className="flex shrink-0 rounded-lg border border-white/[0.07] bg-zinc-950/60 p-0.5 text-[10.5px]">
+          <div className="flex shrink-0 rounded-md border border-white/[0.08] bg-[#09090B] p-0.5 text-[10.5px]">
             <button
               type="button"
               id="sort-distance-btn"
               onClick={() => onChangeSortMode('distance')}
-              className={`rounded-md px-2 py-0.5 font-medium transition-colors ${
+              className={`rounded px-1.5 py-0.5 font-medium transition-colors ${
                 sortMode === 'distance'
-                  ? 'bg-white/[0.12] text-white'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-[#202026] text-[#F4F4F5]'
+                  : 'text-[#71717A] hover:text-[#A1A1AA]'
               }`}
             >
               Dist.
@@ -479,10 +453,10 @@ export function Sidebar({
               type="button"
               id="sort-dept-btn"
               onClick={() => onChangeSortMode('department')}
-              className={`rounded-md px-2 py-0.5 font-medium transition-colors ${
+              className={`rounded px-1.5 py-0.5 font-medium transition-colors ${
                 sortMode === 'department'
-                  ? 'bg-white/[0.12] text-white'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-[#202026] text-[#F4F4F5]'
+                  : 'text-[#71717A] hover:text-[#A1A1AA]'
               }`}
             >
               Dép.
@@ -491,25 +465,25 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Store List */}
-      <div className="radar-scroll flex-1 overflow-y-auto px-2.5 py-2">
+      {/* Dense Single-Line Store List: [Brand Dot + Name + City] | [Distance | Status] */}
+      <div className="radar-scroll flex-1 overflow-y-auto px-1.5 py-1.5">
         {stores.length === 0 ? (
-          <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
-            <Radar className="h-7 w-7 text-zinc-600" />
-            <p className="mt-2.5 text-xs font-medium text-zinc-300">
-              Aucun magasin ne correspond aux filtres actifs.
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-500">
-              Élargissez le rayon, désactivez un filtre ou effacez la recherche.
+          <div className="px-4 py-10 text-center">
+            <p className="text-xs font-medium text-[#A1A1AA]">Aucun magasin dans ce filtre.</p>
+            <p className="mt-1 text-[11px] text-[#52525B]">
+              Élargissez le rayon ou réinitialisez la recherche.
             </p>
           </div>
         ) : (
-          <div className="space-y-1">
+          <div className="space-y-px">
             {stores.map((store) => {
               const cfg = BRAND_CONFIG[store.brand];
               const status = store.userState.status;
               const isSelected = store.id === selectedStoreId;
               const isGrayed = status === 'called_no_stock';
+              const hasCheckedOnline = Boolean(store.userState.checkedOnlineAt);
+              const nameIncludesCity =
+                store.city && store.name.toLowerCase().includes(store.city.toLowerCase());
 
               return (
                 <button
@@ -518,92 +492,78 @@ export function Sidebar({
                   type="button"
                   data-store-id={store.id}
                   onClick={() => onSelectStore(store)}
-                  className={`group flex w-full items-start gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-all ${
+                  className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-[7px] text-left transition-colors ${
                     isSelected
-                      ? 'border-sky-400/50 bg-sky-500/12'
+                      ? 'bg-[#202026] text-[#F4F4F5]'
                       : isGrayed
-                        ? 'border-transparent bg-white/[0.012] opacity-55 hover:bg-white/[0.04] hover:opacity-80'
-                        : 'border-transparent bg-white/[0.02] hover:border-white/[0.07] hover:bg-white/[0.055]'
+                        ? 'text-[#52525B] hover:bg-[#1A1A1F] hover:text-[#A1A1AA]'
+                        : 'text-[#F4F4F5] hover:bg-[#1A1A1F]'
                   }`}
                 >
-                  {/* Status / Brand indicator dot */}
-                  <div className="mt-1.5 flex shrink-0 items-center justify-center">
-                    {status === 'found' ? (
-                      <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]" />
-                    ) : status === 'callback_delivery' ? (
-                      <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                    ) : isGrayed ? (
-                      <span className="h-2.5 w-2.5 rounded-full bg-zinc-600" />
-                    ) : (
-                      <span
-                        className={`h-2.5 w-2.5 rounded-full ${
-                          store.isCulturalSpace ? 'ring-1 ring-amber-400' : ''
-                        }`}
-                        style={{ backgroundColor: cfg.color }}
-                      />
+                  {/* Left: 8px Brand Dot + Single-line Name + City */}
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{
+                        backgroundColor: isGrayed ? '#3F3F46' : cfg.color,
+                      }}
+                    />
+
+                    <span
+                      className={`truncate text-[12.5px] leading-none ${
+                        isGrayed
+                          ? 'text-[#71717A] line-through decoration-[#52525B]'
+                          : 'font-medium text-[#F4F4F5]'
+                      }`}
+                    >
+                      {store.name}
+                    </span>
+
+                    {!nameIncludesCity && store.city && (
+                      <span className="hidden shrink-0 truncate text-[11px] text-[#71717A] sm:inline">
+                        {store.city}
+                      </span>
                     )}
                   </div>
 
-                  {/* Store info */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <span
-                        className={`truncate text-xs font-semibold leading-snug ${
-                          isGrayed ? 'text-zinc-400 line-through decoration-zinc-600' : 'text-zinc-100'
-                        }`}
-                      >
-                        {store.name}
+                  {/* Right: Tabular Distance + Compact Status / Phone Indicator */}
+                  <div className="flex shrink-0 items-center gap-2">
+                    {hasCheckedOnline && (
+                      <span title="Stock vérifié en ligne">
+                        <Globe className="h-3 w-3 text-[#71717A]" />
                       </span>
-                      <span className="font-mono-num shrink-0 text-[11px] font-medium text-zinc-400">
-                        {formatDistanceKm(store.distanceKm)}
-                      </span>
-                    </div>
-
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-zinc-400">
-                      <span className="truncate">
-                        {store.city || 'IDF'}
-                        {store.department ? ` (${store.department})` : ''}
-                      </span>
-
-                      <span className="text-zinc-700">·</span>
-
-                      {store.effectivePhoneStatus === 'free' && store.effectivePhone ? (
-                        <span className="font-mono-num inline-flex items-center gap-1 text-[10.5px] text-emerald-400/90">
-                          <Phone className="h-2.5 w-2.5" />
-                          {store.effectivePhone}
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-[10.5px] text-amber-400/80">
-                          <AlertCircle className="h-2.5 w-2.5" />
-                          N° à vérifier
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Active status / notes line */}
-                    {(status === 'found' ||
-                      status === 'callback_delivery' ||
-                      store.userState.notes.trim()) && (
-                      <div className="mt-1 flex items-center gap-1.5">
-                        {status === 'found' && (
-                          <span className="inline-flex items-center gap-1 rounded bg-emerald-500/18 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-                            <CheckCircle2 className="h-2.5 w-2.5" />
-                            PS5 trouvée
-                          </span>
-                        )}
-                        {status === 'callback_delivery' && (
-                          <span className="inline-flex items-center gap-1 rounded bg-amber-500/18 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
-                            <Clock className="h-2.5 w-2.5" />
-                            Rappel / Livraison
-                          </span>
-                        )}
-                        {store.userState.notes.trim() && (
-                          <span className="truncate text-[10.5px] italic text-zinc-500">
-                            « {store.userState.notes.trim()} »
-                          </span>
-                        )}
-                      </div>
                     )}
+
+                    <span className="tabular-nums-strict text-[11.5px] text-[#A1A1AA]">
+                      {formatDistanceKm(store.distanceKm)}
+                    </span>
+
+                    <span
+                      className="flex w-3 items-center justify-center"
+                      title={
+                        status === 'found'
+                          ? 'PS5 trouvée'
+                          : status === 'callback_delivery'
+                            ? 'Livraison / À rappeler'
+                            : isGrayed
+                              ? 'Appelé — Pas de stock'
+                              : store.effectivePhoneStatus === 'free'
+                                ? `N° gratuit : ${store.effectivePhone}`
+                                : 'N° gratuit à vérifier'
+                      }
+                    >
+                      {status === 'found' ? (
+                        <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+                      ) : status === 'callback_delivery' ? (
+                        <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
+                      ) : isGrayed ? (
+                        <span className="h-2 w-2 rounded-full bg-[#52525B]" />
+                      ) : store.effectivePhoneStatus === 'free' ? (
+                        <Phone className="h-3 w-3 text-[#A1A1AA]" />
+                      ) : (
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#3F3F46]" />
+                      )}
+                    </span>
                   </div>
                 </button>
               );
@@ -612,8 +572,8 @@ export function Sidebar({
         )}
       </div>
 
-      {/* Persistence Footer: Export / Import / Reset */}
-      <div className="border-t border-white/[0.07] bg-black/25 px-3 py-2">
+      {/* Footer: Export / Import / Reset */}
+      <div className="border-t border-white/[0.08] px-2.5 py-2">
         <input
           ref={fileInputRef}
           type="file"
@@ -623,16 +583,16 @@ export function Sidebar({
         />
 
         {!confirmReset ? (
-          <div className="flex items-center justify-between gap-1.5">
-            <div className="flex items-center gap-1">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-0.5">
               <button
                 type="button"
                 id="btn-export-json"
                 onClick={onExportJson}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white"
-                title="Exporter ma progression en JSON"
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:bg-[#1A1A1F] hover:text-[#F4F4F5]"
+                title="Exporter ma progression (JSON)"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3 w-3" />
                 Exporter
               </button>
 
@@ -640,10 +600,10 @@ export function Sidebar({
                 type="button"
                 id="btn-import-json"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white"
-                title="Importer une sauvegarde JSON"
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:bg-[#1A1A1F] hover:text-[#F4F4F5]"
+                title="Importer une sauvegarde (JSON)"
               >
-                <Upload className="h-3.5 w-3.5" />
+                <Upload className="h-3 w-3" />
                 Importer
               </button>
             </div>
@@ -652,21 +612,21 @@ export function Sidebar({
               type="button"
               id="btn-reset-request"
               onClick={() => setConfirmReset(true)}
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-medium text-zinc-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-[#71717A] transition-colors hover:bg-[#1A1A1F] hover:text-[#F4F4F5]"
               title="Réinitialiser tous les statuts et notes"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3 w-3" />
               Réinitialiser
             </button>
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="font-medium text-rose-300">Tout effacer ?</span>
+          <div className="flex items-center justify-between gap-2 px-1 text-[11px]">
+            <span className="font-medium text-[#F4F4F5]">Tout réinitialiser ?</span>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="rounded-lg bg-white/[0.07] px-2.5 py-1 font-medium text-zinc-300 hover:bg-white/[0.12]"
+                className="rounded-md px-2 py-1 text-[#A1A1AA] hover:bg-[#1A1A1F] hover:text-[#F4F4F5]"
               >
                 Annuler
               </button>
@@ -677,7 +637,7 @@ export function Sidebar({
                   onResetAll();
                   setConfirmReset(false);
                 }}
-                className="rounded-lg bg-rose-500/25 px-2.5 py-1 font-semibold text-rose-200 hover:bg-rose-500/35"
+                className="rounded-md bg-[#F4F4F5] px-2 py-1 font-medium text-[#09090B] hover:bg-white"
               >
                 Confirmer
               </button>

@@ -70,6 +70,8 @@ function sanitizeRecords(input: unknown): Record<string, StoreUserState> {
     const notes = typeof rec.notes === 'string' ? rec.notes : '';
     const updatedAt = typeof rec.updatedAt === 'string' ? rec.updatedAt : new Date().toISOString();
     const calledAt = typeof rec.calledAt === 'string' ? rec.calledAt : undefined;
+    const checkedOnlineAt =
+      typeof rec.checkedOnlineAt === 'string' ? rec.checkedOnlineAt : undefined;
 
     let customPhone: string | undefined;
     let customPhoneTel: string | undefined;
@@ -86,6 +88,7 @@ function sanitizeRecords(input: unknown): Record<string, StoreUserState> {
       notes,
       updatedAt,
       ...(calledAt ? { calledAt } : {}),
+      ...(checkedOnlineAt ? { checkedOnlineAt } : {}),
       ...(customPhone ? { customPhone, customPhoneTel } : {}),
     };
   }
@@ -154,6 +157,21 @@ export function useStoreTracker() {
         calledAt: status === 'todo' ? undefined : now,
       };
       return { ...prev, [storeId]: next };
+    });
+  }, []);
+
+  const markCheckedOnline = useCallback((storeId: string) => {
+    const now = new Date().toISOString();
+    setRecords((prev) => {
+      const existing = prev[storeId] ?? DEFAULT_USER_STATE;
+      return {
+        ...prev,
+        [storeId]: {
+          ...existing,
+          checkedOnlineAt: now,
+          updatedAt: now,
+        },
+      };
     });
   }, []);
 
@@ -306,6 +324,7 @@ export function useStoreTracker() {
     prefs,
     getStoreState,
     setStoreStatus,
+    markCheckedOnline,
     setStoreNotes,
     saveCustomPhone,
     clearCustomPhone,

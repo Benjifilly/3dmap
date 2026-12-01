@@ -3,17 +3,22 @@
 
 @layer base {
   :root {
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-display: 'Space Grotesk', 'Inter', sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
 
-    --surface-canvas: #090b10;
-    --surface-glass: rgba(13, 16, 23, 0.84);
-    --surface-glass-strong: rgba(11, 14, 21, 0.92);
-    --surface-elevated: rgba(255, 255, 255, 0.045);
-    --surface-hover: rgba(255, 255, 255, 0.075);
-    --border-hairline: rgba(255, 255, 255, 0.085);
+    --bg-canvas: #09090b;
+    --bg-panel: #121215;
+    --bg-surface: #16161a;
+    --bg-hover: #1a1a1f;
+    --bg-active: #202026;
+
+    --border-subtle: rgba(255, 255, 255, 0.08);
     --border-strong: rgba(255, 255, 255, 0.14);
+
+    --text-primary: #f4f4f5;
+    --text-secondary: #a1a1aa;
+    --text-muted: #52525b;
+
+    --ease-native: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   html,
@@ -24,162 +29,147 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background-color: var(--surface-canvas);
+    background-color: var(--bg-canvas);
     font-family: var(--font-sans);
-    color: #f4f4f5;
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a,
+  input,
+  textarea {
+    transition-timing-function: var(--ease-native);
+    transition-duration: 150ms;
   }
 }
 
-.font-display {
-  font-family: var(--font-display);
-}
-
-.font-mono-num {
-  font-family: var(--font-mono);
+.tabular-nums-strict {
   font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
 }
 
-/* Glassmorphism panels */
-.glass-panel {
-  background: var(--surface-glass);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  border: 1px solid var(--border-hairline);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 24px 64px -16px rgba(0, 0, 0, 0.78);
+/* Native matte dark surfaces (Apple Maps Dark / Linear / Raycast) */
+.surface-panel {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
 }
 
-.glass-panel-strong {
-  background: var(--surface-glass-strong);
-  backdrop-filter: blur(24px) saturate(150%);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-  border: 1px solid var(--border-hairline);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 28px 72px -16px rgba(0, 0, 0, 0.85);
+.surface-floating {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
-.glass-chip {
-  background: rgba(15, 19, 28, 0.8);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.65);
-}
-
-/* Custom ultra-thin scrollbars */
+/* Discreet native scrollbars */
 .radar-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
 }
 .radar-scroll::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
 }
 .radar-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 .radar-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.12);
   border-radius: 9999px;
 }
 .radar-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.24);
+  background-color: rgba(255, 255, 255, 0.22);
 }
 
-/* Precision range slider */
+/* Minimal monochrome range slider */
 input[type='range'].radar-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
+  height: 2px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   outline: none;
 }
 
 input[type='range'].radar-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: #f4f4f5;
-  border: 2px solid #0ea5e9;
+  border: 1px solid rgba(9, 9, 11, 0.8);
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  transition: transform 150ms var(--ease-native);
 }
 
 input[type='range'].radar-slider::-webkit-slider-thumb:hover {
   transform: scale(1.15);
-  background: #ffffff;
 }
 
 input[type='range'].radar-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: #f4f4f5;
-  border: 2px solid #0ea5e9;
+  border: 1px solid rgba(9, 9, 11, 0.8);
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 }
 
-/* MapLibre UI polish */
+/* MapLibre clean overrides */
 .maplibregl-canvas {
   outline: none;
 }
 
 .maplibregl-ctrl-attrib {
-  background: rgba(11, 14, 21, 0.7) !important;
-  color: rgba(161, 161, 170, 0.8) !important;
-  backdrop-filter: blur(8px);
+  background: rgba(18, 18, 21, 0.82) !important;
+  color: #71717a !important;
   font-size: 10px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 6px 0 0 0 !important;
   padding: 2px 6px !important;
 }
 
 .maplibregl-ctrl-attrib a {
-  color: rgba(212, 212, 216, 0.85) !important;
+  color: #a1a1aa !important;
 }
 
 .maplibregl-popup-content {
-  background: rgba(13, 16, 23, 0.94) !important;
+  background: #121215 !important;
   color: #f4f4f5 !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 10px !important;
-  padding: 8px 11px !important;
-  backdrop-filter: blur(14px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72) !important;
+  border-radius: 8px !important;
+  padding: 8px 10px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65) !important;
   font-family: var(--font-sans) !important;
 }
 
 .maplibregl-popup-tip {
-  border-top-color: rgba(13, 16, 23, 0.94) !important;
-  border-bottom-color: rgba(13, 16, 23, 0.94) !important;
+  border-top-color: #121215 !important;
+  border-bottom-color: #121215 !important;
 }
 
-/* Animated Emerald Pulse Marker for PS5 FOUND */
-@keyframes ps5-found-pulse {
+/* Discreet Emerald Pulse Marker for PS5 FOUND */
+@keyframes ps5-found-ring {
   0% {
-    transform: translate(-50%, -50%) scale(0.75);
-    opacity: 0.9;
-  }
-  70% {
-    transform: translate(-50%, -50%) scale(2.6);
-    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+    opacity: 0.65;
   }
   100% {
-    transform: translate(-50%, -50%) scale(2.6);
+    transform: translate(-50%, -50%) scale(2.15);
     opacity: 0;
   }
 }
 
 .ps5-found-marker {
   position: relative;
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   cursor: pointer;
 }
 
@@ -187,17 +177,12 @@ input[type='range'].radar-slider::-moz-range-thumb {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
-  background: rgba(16, 185, 129, 0.5);
-  border: 2px solid #34d399;
-  animation: ps5-found-pulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  border: 1.5px solid #10b981;
+  animation: ps5-found-ring 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
   pointer-events: none;
-}
-
-.ps5-found-marker__ring--delay {
-  animation-delay: 0.95s;
 }
 
 .ps5-found-marker__core {
@@ -205,44 +190,44 @@ input[type='range'].radar-slider::-moz-range-thumb {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 16px;
-  height: 16px;
+  width: 12px;
+  height: 12px;
   border-radius: 9999px;
   background: #10b981;
-  border: 2.5px solid #ecfdf5;
-  box-shadow: 0 0 16px rgba(16, 185, 129, 0.85), 0 2px 6px rgba(0, 0, 0, 0.7);
-  transition: transform 0.16s ease;
+  border: 2px solid #09090b;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  transition: transform 150ms var(--ease-native);
 }
 
 .ps5-found-marker:hover .ps5-found-marker__core {
   transform: translate(-50%, -50%) scale(1.2);
 }
 
-/* Amber Clock Marker for Delivery / Callback */
+/* Minimalist Amber Clock Marker for Delivery / Callback */
 .ps5-callback-marker {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
   background: #f59e0b;
-  border: 2px solid #fffbeb;
-  color: #18181b;
+  border: 2px solid #09090b;
+  color: #09090b;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.55), 0 2px 6px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
   cursor: pointer;
-  transition: transform 0.15s ease;
+  transition: transform 150ms var(--ease-native);
 }
 
 .ps5-callback-marker:hover {
-  transform: scale(1.18);
+  transform: scale(1.16);
 }
 
-/* Origin Home Beacon */
+/* Clean Neutral Origin Pin */
 .origin-beacon {
   position: relative;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   pointer-events: none;
 }
 
@@ -250,50 +235,30 @@ input[type='range'].radar-slider::-moz-range-thumb {
   position: absolute;
   inset: 3px;
   border-radius: 9999px;
-  background: #38bdf8;
-  border: 2px solid #f0f9ff;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+  background: #f4f4f5;
+  border: 2px solid #09090b;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
 }
 
 .origin-beacon__halo {
   position: absolute;
-  inset: -4px;
+  inset: -3px;
   border-radius: 9999px;
-  border: 1px solid rgba(56, 189, 248, 0.5);
-  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(244, 244, 245, 0.35);
 }
 
-/* Discreet celebratory confetti */
-@keyframes confetti-fall {
-  0% {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(var(--tx), var(--ty), 0) rotate(var(--rot)) scale(0.4);
-    opacity: 0;
-  }
-}
-
-.confetti-piece {
-  position: fixed;
-  pointer-events: none;
-  z-index: 9999;
-  animation: confetti-fall 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Smooth panel slide-in */
-@keyframes card-enter {
+/* Subtle native panel entrance */
+@keyframes panel-enter {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
-.animate-card-enter {
-  animation: card-enter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.animate-panel-enter {
+  animation: panel-enter 150ms var(--ease-native) forwards;
 }

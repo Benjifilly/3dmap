@@ -15,7 +15,8 @@ Application web locale avec **carte 3D interactive (MapLibre GL JS)** recensant 
   - Exclusions automatiques des petits formats de proximité (City, Express, Contact, Bio, MyAuchan, Piéton, Drive seul, stations-service, parapharmacies, Darty Cuisine, etc.) et déduplication `< 80 m`.
 - **Zéro numéro surtaxé :** seuls les numéros gratuits / non surtaxés (`01–05`, `06–07`, `09`, `0800–0805`) sont affichés comme appelables. Les `0806–0809`, `081x`, `082x`, `089x` et numéros courts à 4 chiffres sont automatiquement masqués avec recherche Google ciblée (*« Chercher le n° »*) et saisie manuelle persistée.
 - **Mode Chasse Rapide (« Appel suivant ») :** sélectionne le magasin le plus proche non encore appelé disposant d'un numéro gratuit, lance le `flyTo` 3D et ouvre sa fiche.
-- **Suivi d'appels & persistance :** 4 statuts (`À appeler`, `Appelé — Pas de stock` grisé et masquable globalement, `Livraison / À rappeler` en orange, `PS5 trouvée !` en vert émeraude pulsant), notes auto-sauvegardées, point de départ configurable (`api-adresse.data.gouv.fr`), export/import JSON et réinitialisation.
+- **Vérification en ligne (sans scraping) :** bouton *« Vérifier le stock en ligne »* dans chaque fiche qui copie automatiquement le code postal (ou la ville), ouvre le catalogue PS5 officiel de l'enseigne dans un nouvel onglet et enregistre un horodatage discret *« Vérifié en ligne à HH:MM »* indépendant des appels.
+- **Suivi d'appels & persistance :** 4 statuts (`À appeler`, `Pas de stock` grisé et masquable globalement, `Livraison / Rappel` en ambre, `PS5 trouvée` en vert émeraude discret), notes auto-sauvegardées, point de départ configurable (`api-adresse.data.gouv.fr`), export/import JSON et réinitialisation.
 
 ---
 
@@ -79,6 +80,5 @@ src/
     Map3D.tsx             # Carte MapLibre GL JS 3D, bâtiments extrudés, marqueurs intelligents
     Sidebar.tsx           # Panneau repliable, compteurs, filtres, liste & bouton « Appel suivant »
     OriginPicker.tsx      # Point de départ configurable (api-adresse.data.gouv.fr)
-    StoreDetailCard.tsx   # Fiche magasin, bloc téléphone, 4 boutons d'état, notes & Google Maps
-    ConfettiBurst.tsx     # Animation discrète lors d'une PS5 trouvée
+    StoreDetailCard.tsx   # Fiche magasin, téléphone, vérification en ligne, statuts & notes
 ```

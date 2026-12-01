@@ -1,12 +1,12 @@
-import { AlertTriangle, CheckCircle2, Loader2, Radar } from 'lucide-react';
+import { AlertTriangle, Check, Loader2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ConfettiBurst } from './components/ConfettiBurst';
 import { Map3D, type Map3DHandle } from './components/Map3D';
 import { Sidebar } from './components/Sidebar';
 import { StoreDetailCard } from './components/StoreDetailCard';
 import { DEFAULT_USER_STATE, useStoreTracker } from './hooks/useStoreTracker';
 import {
   BRAND_CONFIG,
+  BRAND_ONLINE_STOCK_URLS,
   type BrandFilterGroup,
   type BrandKey,
   type CallStatus,
@@ -25,10 +25,31 @@ function normalizeSearch(value: string): string {
     .trim();
 }
 
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const input = document.createElement('input');
+      input.value = text;
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      document.body.appendChild(input);
+      input.select();
+      const ok = document.execCommand('copy');
+      input.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
+
 interface ToastMessage {
   id: number;
   text: string;
-  tone: 'info' | 'success' | 'warn';
+  tone: 'neutral' | 'emerald';
 }
 
 export default function App() {
@@ -42,7 +63,6 @@ export default function App() {
   const [sortMode, setSortMode] = useState<SortMode>('distance');
   const [selectedStoreId, setSelectedStoreId] = useState<string | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [confettiKey, setConfettiKey] = useState(0);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const mapRef = useRef<Map3DHandle>(null);
@@ -52,6 +72,7 @@ export default function App() {
     origin,
     prefs,
     setStoreStatus,
+    markCheckedOnline,
     setStoreNotes,
     saveCustomPhone,
     clearCustomPhone,
@@ -63,15 +84,14 @@ export default function App() {
     resetAll,
   } = useStoreTracker();
 
-  const showToast = useCallback((text: string, tone: ToastMessage['tone'] = 'info') => {
+  const showToast = useCallback((text: string, tone: ToastMessage['tone'] = 'neutral') => {
     const id = Date.now();
     setToast({ id, text, tone });
     window.setTimeout(() => {
       setToast((prev) => (prev?.id === id ? null : prev));
-    }, 3000);
+    }, 3400);
   }, []);
 
-  // Load cached OpenStreetMap dataset from public/data/stores.json
   useEffect(() => {
     let active = true;
     const load = async () => {
@@ -107,7 +127,6 @@ export default function App() {
     };
   }, []);
 
-  // Keyboard Escape closes detail card
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -118,7 +137,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Merge static OSM stores with live distances from origin + persisted user tracking state
   const allEnrichedStores: StoreWithMeta[] = useMemo(() => {
     if (!dataset) return [];
     return dataset.stores.map((store) => {
@@ -140,13 +158,11 @@ export default function App() {
     });
   }, [dataset, records, origin.lat, origin.lon]);
 
-  // Stores within chosen distance slider (from current origin)
   const storesInRadius = useMemo(
     () => allEnrichedStores.filter((s) => s.distanceKm <= prefs.maxDistanceKm),
     [allEnrichedStores, prefs.maxDistanceKm],
   );
 
-  // Stores matching non-brand filters (used to compute accurate brand pill counts)
   const preBrandFiltered = useMemo(() => {
     const q = normalizeSearch(searchQuery);
     return storesInRadius.filter((s) => {
@@ -158,7 +174,6 @@ export default function App() {
         const haystack = normalizeSearch(
           `${s.name} ${s.brandLabel} ${s.city} ${s.postcode} ${s.department} ${s.address} ${s.userState.notes}`,
         );
-        // Support space-separated multi-token queries (e.g. "leclerc 77" or "carrefour 94")
         const tokens = q.split(/\s+/).filter(Boolean);
         if (!tokens.every((tok) => haystack.includes(tok))) return false;
       }
@@ -182,7 +197,6 @@ export default function App() {
     return counts;
   }, [preBrandFiltered]);
 
-  // Final filtered & sorted list powering BOTH the 3D Map and Sidebar list
   const visibleStores = useMemo(() => {
     const filtered = preBrandFiltered.filter((s) => {
       if (brandGroup === 'all') return true;
@@ -204,7 +218,6 @@ export default function App() {
     });
   }, [preBrandFiltered, brandGroup, secondaryBrand, sortMode]);
 
-  // Global progress stats within active radius
   const stats = useMemo(() => {
     let calledNoStockCount = 0;
     let callbackCount = 0;
@@ -230,20 +243,17 @@ export default function App() {
     };
   }, [storesInRadius, visibleStores.length]);
 
-  // Currently selected store object (stays accessible even if user just hid grayed stores after marking it)
   const selectedStore = useMemo(
     () => (selectedStoreId ? allEnrichedStores.find((s) => s.id === selectedStoreId) ?? null : null),
     [allEnrichedStores, selectedStoreId],
   );
 
-  // Closest uncalled store with a verified free number (Mode Chasse Rapide)
   const nextCallCandidate = useMemo(() => {
     const candidates = visibleStores
       .filter((s) => s.userState.status === 'todo' && s.effectivePhoneStatus === 'free')
       .sort((a, b) => a.distanceKm - b.distanceKm);
 
     if (candidates.length === 0) return null;
-    // If the currently open store is already the closest candidate and another exists, advance to the next one
     if (selectedStoreId && candidates[0].id === selectedStoreId && candidates.length > 1) {
       return candidates[1];
     }
@@ -257,7 +267,7 @@ export default function App() {
 
   const handleNextCall = useCallback(() => {
     if (!nextCallCandidate) {
-      showToast('Aucun magasin non appelé avec numéro gratuit dans ce filtre.', 'warn');
+      showToast('Aucun magasin non appelé avec numéro gratuit dans ce filtre.');
       return;
     }
     setSelectedStoreId(nextCallCandidate.id);
@@ -270,42 +280,69 @@ export default function App() {
       setStoreStatus(storeId, status);
 
       if (status === 'found' && prevStatus !== 'found') {
-        setConfettiKey((k) => k + 1);
-        showToast('PS5 trouvée ! Marqueur mis en évidence sur la carte.', 'success');
+        showToast('PS5 trouvée — magasin marqué en vert sur la carte.', 'emerald');
       } else if (status === 'called_no_stock' && prefs.hideCalled) {
-        showToast('Magasin marqué appelé et masqué (filtre « Masquer les grisés » actif).', 'info');
+        showToast('Magasin marqué appelé et masqué.');
       }
     },
     [records, setStoreStatus, prefs.hideCalled, showToast],
+  );
+
+  const handleCheckOnline = useCallback(
+    async (store: StoreWithMeta) => {
+      const targetUrl = BRAND_ONLINE_STOCK_URLS[store.brand];
+      const valueToCopy = store.postcode || store.city;
+
+      markCheckedOnline(store.id);
+
+      if (valueToCopy) {
+        await copyTextToClipboard(valueToCopy);
+        if (store.postcode) {
+          showToast(`Code postal ${store.postcode} copié — colle-le dans 'Choisir mon magasin'`);
+        } else {
+          showToast(`Ville ${store.city} copiée — colle-la dans 'Choisir mon magasin'`);
+        }
+      } else {
+        showToast(`Ouverture du catalogue PS5 ${store.brandLabel}`);
+      }
+
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    },
+    [markCheckedOnline, showToast],
   );
 
   const handleSelectOrigin = useCallback(
     (nextOrigin: OriginPoint) => {
       setOrigin(nextOrigin);
       mapRef.current?.recenter(nextOrigin);
-      showToast(`Point de départ défini : ${nextOrigin.label}`, 'info');
+      showToast(`Départ : ${nextOrigin.label}`);
     },
     [setOrigin, showToast],
   );
 
   const handleResetOrigin = useCallback(() => {
     resetOrigin();
-    mapRef.current?.recenter({ label: 'Paris (Centre)', lat: 48.8566, lon: 2.3522, isDefault: true });
-    showToast('Point de départ recentré sur Paris.', 'info');
+    mapRef.current?.recenter({
+      label: 'Paris (Centre)',
+      lat: 48.8566,
+      lon: 2.3522,
+      isDefault: true,
+    });
+    showToast('Point de départ recentré sur Paris.');
   }, [resetOrigin, showToast]);
 
   const handleExportJson = useCallback(() => {
     exportToJson();
-    showToast('Sauvegarde JSON téléchargée.', 'success');
+    showToast('Sauvegarde JSON exportée.');
   }, [exportToJson, showToast]);
 
   const handleImportJson = useCallback(
     (rawText: string) => {
       const res = importFromJson(rawText);
       if (res.ok) {
-        showToast(`${res.importedCount} fiches de suivi importées avec succès.`, 'success');
+        showToast(`${res.importedCount} fiches importées.`);
       } else {
-        showToast(res.error ?? 'Échec de l’import JSON.', 'warn');
+        showToast(res.error ?? 'Échec de l’import JSON.');
       }
     },
     [importFromJson, showToast],
@@ -317,20 +354,15 @@ export default function App() {
     setBrandGroup('all');
     setSecondaryBrand('all');
     setSearchQuery('');
-    showToast('Suivi d’appels entièrement réinitialisé.', 'info');
+    showToast('Suivi réinitialisé.');
   }, [resetAll, showToast]);
 
   if (loading) {
     return (
-      <main className="flex h-screen w-screen flex-col items-center justify-center bg-[#090b10] text-zinc-200">
-        <div className="glass-panel flex flex-col items-center gap-3 rounded-2xl px-8 py-6">
-          <Loader2 className="h-7 w-7 animate-spin text-sky-400" />
-          <div className="font-display text-sm font-semibold tracking-tight text-white">
-            Chargement de PS5 Radar IDF 80km…
-          </div>
-          <p className="text-xs text-zinc-400">
-            Initialisation des magasins OpenStreetMap et de la carte 3D
-          </p>
+      <main className="flex h-screen w-screen flex-col items-center justify-center bg-[#09090B] text-[#F4F4F5]">
+        <div className="surface-panel flex items-center gap-2.5 rounded-xl px-5 py-3.5 text-xs text-[#A1A1AA]">
+          <Loader2 className="h-4 w-4 animate-spin text-[#F4F4F5]" />
+          <span>Chargement de PS5 Radar IDF…</span>
         </div>
       </main>
     );
@@ -338,19 +370,15 @@ export default function App() {
 
   if (loadError || !dataset) {
     return (
-      <main className="flex h-screen w-screen flex-col items-center justify-center bg-[#090b10] p-6 text-zinc-200">
-        <div className="glass-panel max-w-md rounded-2xl p-6 text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
-            <AlertTriangle className="h-5 w-5" />
-          </div>
-          <h1 className="font-display mt-3 text-base font-bold text-white">
-            Cache magasins introuvable
-          </h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-            Le fichier <code className="font-mono-num text-zinc-200">public/data/stores.json</code>{' '}
-            n&apos;a pas pu être chargé ({loadError}). Exécutez la commande suivante dans PowerShell :
+      <main className="flex h-screen w-screen flex-col items-center justify-center bg-[#09090B] p-6 text-[#F4F4F5]">
+        <div className="surface-panel max-w-md rounded-xl p-6 text-center">
+          <AlertTriangle className="mx-auto h-5 w-5 text-[#A1A1AA]" />
+          <h1 className="mt-3 text-sm font-semibold text-[#F4F4F5]">Cache magasins introuvable</h1>
+          <p className="mt-1.5 text-xs leading-relaxed text-[#A1A1AA]">
+            Impossible de charger <code>public/data/stores.json</code> ({loadError}). Exécutez dans
+            PowerShell :
           </p>
-          <pre className="font-mono-num mt-3 rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-xs text-sky-300">
+          <pre className="mt-3 rounded-md border border-white/[0.08] bg-[#09090B] px-3 py-2 text-xs text-[#F4F4F5]">
             npm run fetch-stores
           </pre>
         </div>
@@ -359,8 +387,8 @@ export default function App() {
   }
 
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-[#090b10]">
-      {/* Fullscreen Interactive 3D Map */}
+    <main className="relative h-screen w-screen overflow-hidden bg-[#09090B]">
+      {/* Fullscreen 3D Map */}
       <Map3D
         ref={mapRef}
         stores={visibleStores}
@@ -370,36 +398,27 @@ export default function App() {
         onSelectStore={handleSelectStore}
       />
 
-      {/* Top-center transient toast notification */}
+      {/* Discreet Native Toast Notification */}
       {toast && (
         <div
+          id="app-toast"
           role="status"
           aria-live="polite"
-          className="pointer-events-none fixed top-4 left-1/2 z-40 -translate-x-1/2"
+          className="pointer-events-none fixed top-3 left-1/2 z-50 -translate-x-1/2"
         >
-          <div
-            className={`glass-chip animate-card-enter flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium ${
-              toast.tone === 'success'
-                ? 'border-emerald-500/35 text-emerald-200'
-                : toast.tone === 'warn'
-                  ? 'border-amber-500/35 text-amber-200'
-                  : 'text-zinc-200'
-            }`}
-          >
-            {toast.tone === 'success' ? (
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-            ) : toast.tone === 'warn' ? (
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+          <div className="surface-floating animate-panel-enter flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#F4F4F5]">
+            {toast.tone === 'emerald' ? (
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[#10B981]" />
             ) : (
-              <Radar className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+              <Check className="h-3.5 w-3.5 shrink-0 text-[#A1A1AA]" />
             )}
             <span>{toast.text}</span>
           </div>
         </div>
       )}
 
-      {/* Floating Left Collapsible Sidebar */}
-      <div className="pointer-events-none fixed inset-y-0 left-0 z-20 p-4">
+      {/* Left Collapsible Sidebar */}
+      <div className="pointer-events-none fixed inset-y-0 left-0 z-20 p-3">
         <Sidebar
           stores={visibleStores}
           stats={stats}
@@ -435,14 +454,15 @@ export default function App() {
         />
       </div>
 
-      {/* Floating Right Store Detail Card */}
+      {/* Right Store Detail Card */}
       {selectedStore && (
-        <div className="pointer-events-none fixed right-4 bottom-12 z-30 flex w-[calc(100vw-2rem)] justify-end sm:top-24 sm:bottom-auto sm:w-auto">
+        <div className="pointer-events-none fixed right-3 bottom-12 z-30 flex w-[calc(100vw-1.5rem)] justify-end sm:top-14 sm:bottom-auto sm:w-auto">
           <StoreDetailCard
             key={selectedStore.id}
             store={selectedStore}
             onClose={() => setSelectedStoreId(null)}
             onSetStatus={handleSetStatus}
+            onCheckOnline={handleCheckOnline}
             onSetNotes={setStoreNotes}
             onSaveCustomPhone={saveCustomPhone}
             onClearCustomPhone={clearCustomPhone}
@@ -451,9 +471,6 @@ export default function App() {
           />
         </div>
       )}
-
-      {/* Discreet celebratory confetti on PS5 found */}
-      <ConfettiBurst triggerKey={confettiKey} />
     </main>
   );
 }
